@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>School Network Final</title>
+
+<style>
+body{
+  margin:0;
+  height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  font-family:Arial;
+  color:white;
+  background:linear-gradient(-45deg,#020617,#1e3a8a,#0ea5e9);
+}
+
+.box{
+  width:95%;
+  max-width:520px;
+  background:rgba(0,0,0,0.55);
+  padding:15px;
+  border-radius:20px;
+  backdrop-filter:blur(10px);
+}
+
+h2{text-align:center;font-size:18px;}
+
+#chat{
+  height:170px;
+  overflow-y:auto;
+  background:rgba(255,255,255,0.08);
+  padding:8px;
+  border-radius:10px;
+  font-size:12px;
+}
+
+.row{
+  display:flex;
+  gap:5px;
+  margin-top:5px;
+}
+
+input,button{
+  padding:7px;
+  border:none;
+  border-radius:10px;
+  font-size:12px;
+}
+
+input{flex:1;}
+
+button{cursor:pointer;}
+
+.online,.stats,.profile{
+  font-size:12px;
+  margin-top:4px;
+}
+
+.badge{
+  display:inline-block;
+  padding:3px 8px;
+  border-radius:20px;
+  font-size:11px;
+  margin-top:5px;
+  background:#22c55e;
+}
+
+.progress{
+  width:100%;
+  height:7px;
+  background:rgba(255,255,255,0.2);
+  border-radius:10px;
+  margin-top:8px;
+}
+
+.bar{
+  height:100%;
+  width:0%;
+  background:#00ffff;
+}
+
+.bottom{
+  margin-top:10px;
+  text-align:center;
+  font-size:13px;
+  font-weight:bold;
+  color:#00ffff;
+  text-shadow:0 0 8px #00ffff;
+}
+</style>
+</head>
+
+<body>
+
+<div class="box">
+
+<h2>🌍 School Network FINAL</h2>
+
+<div class="profile" id="profile">👤 Guest | Lv 1</div>
+<div class="online" id="online">🟢 Online: 1200</div>
+<div class="stats" id="stats">XP: 0 | Coins: 0</div>
+<div class="badge" id="badge">Starting</div>
+
+<div id="chat"></div>
+
+<div class="row">
+<input id="msg" placeholder="Message">
+<button onclick="send()">Send</button>
+</div>
+
+<div class="row">
+<input id="name" placeholder="Nick">
+<button onclick="setName()">Set</button>
+</div>
+
+<div class="progress"><div class="bar" id="bar"></div></div>
+
+<div class="bottom">
+10/BİLİSİM<br>
+“Kodlayan düşünür, düşünen geleceği inşa eder.”
+</div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+<script>
+
+let chat=document.getElementById("chat");
+
+let xp=0,coins=0,level=1;
+let name=localStorage.getItem("name")||"Guest";
+
+let fake=[
+"🔥 Level up achieved!",
+"🎓 School almost done!",
+"⚡ Grinding XP",
+"🏆 Leaderboard climbing",
+"😂 this feels real"
+];
+
+// load chat
+(JSON.parse(localStorage.getItem("chat")||"[]")).forEach(add);
+
+function setName(){
+ let n=document.getElementById("name").value;
+ if(!n)return;
+ name=n;
+ localStorage.setItem("name",n);
+ update();
+}
+
+function update(){
+ document.getElementById("profile").innerHTML="👤 "+name+" | Lv "+level;
+}
+
+setInterval(()=>{
+ document.getElementById("online").innerHTML="🟢 Online: "+(1200+Math.floor(Math.random()*500));
+},3000);
+
+setInterval(()=>{
+ add("👤 Player: "+fake[Math.floor(Math.random()*fake.length)]);
+},7000);
+
+function send(){
+ let m=document.getElementById("msg");
+ if(!m.value)return;
+
+ add("🧑 "+name+": "+m.value);
+ m.value="";
+
+ setTimeout(()=>{
+ add("👤 Player: "+fake[Math.floor(Math.random()*fake.length)]);
+ },2000);
+}
+
+function add(t){
+ let d=document.createElement("div");
+ d.innerHTML=t;
+ chat.appendChild(d);
+ chat.scrollTop=chat.scrollHeight;
+
+ let all=JSON.parse(localStorage.getItem("chat")||"[]");
+ all.push(t);
+ localStorage.setItem("chat",JSON.stringify(all));
+
+ // XP system
+ xp+=5;
+ coins+=2;
+ level=Math.floor(xp/100)+1;
+
+ document.getElementById("stats").innerHTML="XP: "+xp+" | Coins: "+coins;
+ update();
+
+ let percent=(xp%100);
+ document.getElementById("bar").style.width=percent+"%";
+
+ // badge
+ let b=document.getElementById("badge");
+ if(level<3)b.innerHTML="Beginner";
+ else if(level<6)b.innerHTML="Rising";
+ else b.innerHTML="Pro Player";
+}
+
+// init
+update();
+
+</script>
+
+</body>
+</html>
